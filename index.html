@@ -2321,6 +2321,70 @@
   [data-theme="midnight"] #starsCanvas {
     display: block;
   }
+  /* Календарь чуть крупнее остальных кнопок в шапке */
+  .palette-btn-cal {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 20px !important;
+  }
+  /* ============ ДАТА И СТРЕЛКИ В ДНЕВНИКЕ ============ */
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 6px;
+  }
+  .date-arrow {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--card-bg);
+    color: var(--pink-deep);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 12px var(--glow-soft);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .date-arrow:active { transform: scale(0.9); }
+  .date-arrow:hover { background: linear-gradient(135deg, var(--pink), var(--pink-deep)); color: #fff; }
+
+  .date-label {
+    font-family: 'Pacifico', cursive;
+    font-size: 20px;
+    color: var(--pink-deep);
+    min-width: 110px;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .today-btn-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+    min-height: 28px;
+  }
+  .today-btn {
+    padding: 5px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--pink);
+    background: var(--card-bg);
+    color: var(--pink-deep);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .today-btn:active { transform: scale(0.95); }
+  .today-btn:hover { background: var(--pink-soft); }
 </style>
 </head>
 <body>
@@ -2368,6 +2432,7 @@
   </div>
   <button class="palette-btn" onclick="openThemeModal()" title="Тема">🎨</button>
   <button class="palette-btn" onclick="openFaq()" title="Помощь" aria-label="Помощь">?</button>
+  <button class="palette-btn" onclick="openCalendarModal()" title="Календарь">📅</button>
 </div>
 
   <div class="balance-card" onclick="openHistoryPoints()" style="cursor: pointer;">
@@ -2377,14 +2442,25 @@
       <span class="pts-emoji" id="balanceEmoji">💖</span>
     </div>
   </div>
+  <!-- ▼▼▼ ДАТА И СТРЕЛКИ ▼▼▼ -->
+  <div class="date-nav" id="dateNav">
+    <button class="date-arrow" onclick="changeDiaryDay(-1)" title="Предыдущий день">‹</button>
+    <div class="date-label" id="dateLabel">Сегодня</div>
+    <button class="date-arrow" onclick="changeDiaryDay(1)" title="Следующий день">›</button>
+  </div>
+  <div class="today-btn-wrap">
+    <button class="today-btn" id="todayBtn" onclick="goToDiaryToday()" style="display:none;">Сегодня</button>
+  </div>
+  <!-- ▲▲▲ КОНЕЦ ▲▲▲ -->
 
   <div id="backupReminder"></div>
 
   <div class="tab-content active" id="tab-today">
-    <div class="plan-title">Вот твой план на сегодня</div>
+    <div class="plan-title">Вот твоё расписание</div>
     <div id="todayBdayNote"></div>
     <div id="todayList"></div>
     <button class="add-btn" onclick="openHabitModal()">+ Добавить новый ритуал</button>
+    <button class="add-btn" onclick="openAllRitualsModal()">Список всех ритуалов</button>
   </div>
 
   <div class="tab-content" id="tab-rituals">
@@ -2410,42 +2486,15 @@
     <div class="section-title" id="historyTitle" style="display:none;">📜 История покупок</div>
     <div id="historyList"></div>
   </div>
-
-  <div class="tab-content" id="tab-calendar">
-    <div class="calendar">
-      <div class="cal-header">
-        <button onclick="changeMonth(-1)" style="width:32px;height:32px;border-radius:50%;border:none;background:var(--pink-soft);color:var(--pink-deep);font-size:16px;cursor:pointer;">‹</button>
-        <div class="cal-month" id="calMonth"></div>
-        <button onclick="changeMonth(1)" style="width:32px;height:32px;border-radius:50%;border:none;background:var(--pink-soft);color:var(--pink-deep);font-size:16px;cursor:pointer;">›</button>
-      </div>
-      <div class="cal-grid" id="calGrid"></div>
-      <button class="cal-today-btn" id="calTodayBtn" onclick="goToTodayInCalendar()">📍 Сегодня</button>
-    </div>
-    <div class="section-title" id="calDayTitle"></div>
-    <div id="calDayList"></div>
-    
-    <!-- Поле добавления ритуала в календаре -->
-    <div id="calAddSection" style="margin-top: 12px; display: none;">
-      <div class="subtask-input-row">
-        <input type="text" id="calSubtaskInput" placeholder="Название ритуала..." autocomplete="off" maxlength="60">
-        <button type="button" class="subtask-add-btn" onclick="addCalFromInput()">+</button>
-      </div>
-      <div id="calSubtaskSuggestions" class="suggestions-list" style="display:none;"></div>
-    </div>
-
-    <!-- Сюда JS будет вставлять старую кнопку "+ Добавить на этот день" (и мы её скроем) -->
-    <div id="calAddBtn" style="display: none;"></div>
-  </div>
 </div>
 
 <div class="tabs">
   <div class="tabs-inner">
-    <button class="tab active" data-tab="today" onclick="switchTab('today')"><span class="icon" id="tabIconToday">🏠</span>Сегодня</button>
-    <button class="tab" data-tab="rituals" onclick="switchTab('rituals')"><span class="icon" id="tabIconRituals">🎀</span>Ритуалы</button>
+    <button class="tab active" data-tab="today" onclick="switchTab('today')"><span class="icon" id="tabIconToday">🏠</span>Дневник</button>
     <button class="tab" data-tab="spend" onclick="switchTab('spend')"><span class="icon" id="tabIconSpend">🎁</span>Потратить</button>
-    <button class="tab" data-tab="calendar" onclick="switchTab('calendar')"><span class="icon">📅</span>Календарь</button>
   </div>
 </div>
+
 <!-- 🕵️‍♀️ Первоапрельский взлом -->
 <div class="gift-overlay" id="aprilHackModal">
   <div class="gift-modal" style="border-color: #00ff00; box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);">
@@ -2475,6 +2524,23 @@
     <button class="gift-btn" style="background: #000; color: #00ff00; border: 2px solid #00ff00; font-family: monospace; box-shadow: none;" onclick="claimAprilReward()">ЗАБРАТЬ НАГРАДУ</button>
   </div>
 </div>
+
+<!-- Список всех ритуалов -->
+<div class="modal-overlay" id="allRitualsModal">
+  <div class="modal">
+    <div class="modal-title">Все ритуалы 📋</div>
+    <div class="sort-bar" id="ritualSortBarModal" style="display:none;">
+      <button class="sort-btn active" data-sort="freq" onclick="setRitualSortModal('freq')">По частоте</button>
+      <button class="sort-btn" data-sort="alpha" onclick="setRitualSortModal('alpha')">По алфавиту</button>
+      <button class="sort-dir-btn" id="sortDirBtnModal" onclick="toggleRitualSortDirModal()" title="Изменить направление">↓</button>
+    </div>
+    <div id="allRitualsList" style="max-height: 55vh; overflow-y: auto;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal('allRitualsModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+  
 <!-- Name+Bday modal -->
 <div class="modal-overlay" id="nameModal">
   <div class="modal">
@@ -2490,6 +2556,24 @@
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('nameModal')">Отмена</button>
       <button class="btn btn-primary" onclick="saveNameModal()">Сохранить <span class="btn-emoji">💕</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Календарь (модалка) -->
+<div class="modal-overlay" id="calendarModal">
+  <div class="modal">
+    <div class="modal-title">Календарь 📅</div>
+    <div class="calendar" style="margin-bottom: 0;">
+      <div class="cal-header">
+        <button onclick="changeMonth(-1)" style="width:32px;height:32px;border-radius:50%;border:none;background:var(--pink-soft);color:var(--pink-deep);font-size:16px;cursor:pointer;">‹</button>
+        <div class="cal-month" id="calMonth"></div>
+        <button onclick="changeMonth(1)" style="width:32px;height:32px;border-radius:50%;border:none;background:var(--pink-soft);color:var(--pink-deep);font-size:16px;cursor:pointer;">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal('calendarModal')">Закрыть</button>
     </div>
   </div>
 </div>
@@ -2580,6 +2664,14 @@
         <input type="date" id="habitOnceDate">
       </div>
     </div>
+      <div style="text-align: center; margin-top: 14px;">
+      <button onclick="closeModal('habitModal'); openAllRitualsModal();" style="background: none; border: none; font-family: inherit; font-size: 12px; font-weight: 600; color: var(--text-soft); cursor: pointer; text-decoration: underline;">К списку</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="habitDeleteBtn" onclick="deleteHabit()" style="display:none;">🗑</button>
+      <button class="btn btn-secondary" onclick="closeModal('habitModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveHabit()">Сохранить <span class="btn-emoji">💕</span></button>
+    </div>
     <div class="modal-actions">
       <button class="btn btn-danger" id="habitDeleteBtn" onclick="deleteHabit()" style="display:none;">🗑</button>
       <button class="btn btn-secondary" onclick="closeModal('habitModal')">Отмена</button>
@@ -2615,21 +2707,6 @@
     <div id="historyPointsList" style="max-height: 60vh; overflow-y: auto;"></div>
     <div class="modal-actions">
       <button class="btn btn-primary" onclick="closeModal('historyPointsModal')">Закрыть <span class="btn-emoji">💕</span></button>
-    </div>
-  </div>
-</div>
-<!-- Stats modal -->
-<div class="modal-overlay" id="statsModal">
-  <div class="modal">
-    <div class="modal-title">Статистика 📊</div>
-    <div class="stat-period" id="statPeriod">
-      <button data-period="all" class="active" onclick="setStatPeriod('all')">Всё время</button>
-      <button data-period="month" onclick="setStatPeriod('month')">Месяц</button>
-      <button data-period="week" onclick="setStatPeriod('week')">Неделя</button>
-    </div>
-    <div id="statsList"></div>
-    <div class="modal-actions">
-      <button class="btn btn-primary" onclick="closeModal('statsModal')">Закрыть <span class="btn-emoji">💕</span></button>
     </div>
   </div>
 </div>
@@ -2801,73 +2878,7 @@
     </div>
   </div>
 </div>
-<!-- Templates main modal -->
-<div class="modal-overlay" id="templatesModal">
-  <div class="modal">
-    <div class="modal-title">Шаблоны</div>
-    <div class="tabs-tpl" id="tplTabs">
-      <button data-tpltab="preset" class="active" onclick="setTplTab('preset')">Готовые</button>
-      <button data-tpltab="custom" onclick="setTplTab('custom')">Мои</button>
-    </div>
-    <div id="tplList"></div>
-    <div class="tpl-footer">
-      <button class="tpl-action-btn" onclick="saveCurrentAsTemplate()">+ Сохранить текущие ритуалы как шаблон</button>
-      <button class="tpl-action-btn" onclick="createTemplateFromScratch()">+ Создать шаблон с нуля</button>
-    </div>
-    <div class="modal-actions" style="margin-top:14px;">
-      <button class="btn btn-secondary" onclick="closeModal('templatesModal')">Закрыть</button>
-    </div>
-  </div>
-</div>
 
-<!-- Template preview -->
-<div class="modal-overlay" id="tplPreviewModal">
-  <div class="modal">
-    <div class="modal-title" id="tplPreviewTitle">Добавить ритуалы</div>
-    <div class="tpl-checklist" id="tplChecklist"></div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('tplPreviewModal')">Отмена</button>
-      <button class="btn btn-primary" onclick="addSelectedFromTemplate()">Добавить <span class="btn-emoji">💕</span></button>
-    </div>
-  </div>
-</div>
-
-<!-- Template name modal -->
-<div class="modal-overlay" id="tplNameModal">
-  <div class="modal">
-    <div class="modal-title" id="tplNameTitle">Название шаблона</div>
-    <div class="field">
-      <label>Название</label>
-      <input type="text" id="tplNameInput" placeholder="Например, Моя утренняя рутина" maxlength="60">
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('tplNameModal')">Отмена</button>
-      <button class="btn btn-primary" onclick="confirmTplName()">Сохранить <span class="btn-emoji">💕</span></button>
-    </div>
-  </div>
-</div>
-
-<!-- Template editor modal -->
-<div class="modal-overlay" id="tplEditModal">
-  <div class="modal">
-    <div class="modal-title" id="tplEditTitle">Шаблон</div>
-    <div id="tplEditList" style="max-height:40vh;overflow-y:auto;"></div>
-
-    <!-- Поле ввода с подсказками для добавления ритуала в шаблон -->
-    <div style="margin-top:14px;">
-      <div class="subtask-input-row">
-        <input type="text" id="tplSubtaskInput" placeholder="Название ритуала..." autocomplete="off" maxlength="60">
-        <button type="button" class="subtask-add-btn" onclick="addTplSubtaskFromInput()">+</button>
-      </div>
-      <div id="tplSubtaskSuggestions" class="suggestions-list" style="display:none;"></div>
-    </div>
-
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeTplEditor()">Отмена</button>
-      <button class="btn btn-primary" onclick="saveTplEditor()">Сохранить <span class="btn-emoji">💕</span></button>
-    </div>
-  </div>
-</div>
 <!-- Универсальная модалка подтверждения -->
 <div class="modal-overlay" id="confirmModal">
   <div class="modal" style="max-width: 380px;">
@@ -2933,31 +2944,6 @@
 </div>
 
 <script>
-/* ========== PRESET TEMPLATES ========== */
-const PRESET_TEMPLATES = [
-  {
-    id: 'preset_morning',
-    name: 'Утренний набор',
-    rituals: [
-      { name: 'Почистить зубы утром', points: 1, type: 'check', freq: 'daily', multi: 1, multiParts: [], weekdays: [], monthlyDay: 1, onceDate: '', timeLabel: 'Утро' },
-      { name: 'Умыться и уход за кожей', points: 3, type: 'check', freq: 'daily', multi: 1, multiParts: [], weekdays: [], monthlyDay: 1, onceDate: '', timeLabel: 'Утро' },
-      { name: 'Выпить стакан воды', points: 1, type: 'check', freq: 'daily', multi: 1, multiParts: [], weekdays: [], monthlyDay: 1, onceDate: '', timeLabel: 'Утро' },
-      { name: 'Заправить постель', points: 2, type: 'check', freq: 'daily', multi: 1, multiParts: [], weekdays: [], monthlyDay: 1, onceDate: '', timeLabel: 'Утро' },
-      { name: 'Позавтракать', points: 2, type: 'check', freq: 'daily', multi: 1, multiParts: [], weekdays: [], monthlyDay: 1, onceDate: '', timeLabel: 'Утро' }
-    ]
-  },
-  {
-    id: 'preset_evening',
-    name: 'Вечерний набор',
-    rituals: [
-      { name: 'Уход за кожей вечером', points: 3, type: 'check', freq: 'daily', multi: 1, multiParts: [], weekdays: [], monthlyDay: 1, onceDate: '', timeLabel: 'Вечер' },
-      { name: 'Почистить зубы вечером', points: 1, type: 'check', freq: 'daily', multi: 1, multiParts: [], weekdays: [], monthlyDay: 1, onceDate: '', timeLabel: 'Вечер' },
-      { name: 'Принять душ', points: 2, type: 'check', freq: 'daily', multi: 1, multiParts: [], weekdays: [], monthlyDay: 1, onceDate: '', timeLabel: 'Вечер' },
-      { name: 'Убрать телефон за час до сна', points: 5, type: 'check', freq: 'daily', multi: 1, multiParts: [], weekdays: [], monthlyDay: 1, onceDate: '', timeLabel: 'Вечер' },
-      { name: 'Лечь спать до 23:00', points: 10, type: 'check', freq: 'daily', multi: 1, multiParts: [], weekdays: [], monthlyDay: 1, onceDate: '', timeLabel: 'Ночь' }
-    ]
-  }
-];
 
 /* ========== THEMES ========== */
 const THEMES = [
@@ -3280,7 +3266,7 @@ function openFaq() {
   document.getElementById('faqModal').classList.add('active');
 }
 let pendingTheme = 'pink';
-
+let diarySelectedDate = new Date(); // выбранный день в Дневнике (по умолчанию сегодня)
 function detectSystemTheme() {
   try {
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -3975,7 +3961,15 @@ function openThemeModal() {
   renderThemeGrids();
   document.getElementById('themeModal').classList.add('active');
 }
-
+  
+function openCalendarModal() {
+  // Синхронизируем календарь с выбранным днём в Дневнике
+  calYear = diarySelectedDate.getFullYear();
+  calMonth = diarySelectedDate.getMonth();
+  renderCalendar();
+  document.getElementById('calendarModal').classList.add('active');
+}
+  
 /* ========== STATE ========== */
 const STORAGE_KEY = 'princess_treatment_v14';
 
@@ -4069,16 +4063,20 @@ function load() {
 }
   
 function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
 /* ========== ALL DONE CHECK ========== */
 // Проверить, все ли ритуалы на сегодня выполнены.
 // Если да — показать центральное уведомление.
 function checkAllDone() {
   const overlay = document.getElementById('allDoneOverlay');
   if (!overlay) return;
-
+  // Показываем только если выбран сегодняшний день
   const today = new Date();
+  const selected = new Date(diarySelectedDate);
+  today.setHours(0,0,0,0);
+  selected.setHours(0,0,0,0);
+  if (today.getTime() !== selected.getTime()) return;
   const key = dateKey(today);
-
   const scheduled = state.habits.filter(h => isHabitScheduled(h, today));
   const excluded = state.excluded[key] || [];
   const extra = state.extra[key] || [];
@@ -4615,10 +4613,7 @@ function switchTab(name) {
     el.classList.toggle('active', el.dataset.tab === name);
   });
   if (name === 'today') renderToday();
-  if (name === 'rituals') renderRituals();
   if (name === 'spend') renderSpend();
-  if (name === 'calendar') renderCalendar();
-  // Сброс скролла при переходе на вкладку
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -4729,8 +4724,11 @@ function sortTodayCards(cards, dayKey) {
   return sortedActive.concat(sortedDone);
 }
 function renderToday() {
-  const today = new Date();
+  const today = diarySelectedDate; // используем выбранный день
   const key = dateKey(today);
+  
+  // Обновляем дату и кнопку «Сегодня»
+  updateDiaryDateUI();
   const list = document.getElementById('todayList');
   const bdayNote = document.getElementById('todayBdayNote');
   const e = getThemeEmoji();
@@ -4741,7 +4739,25 @@ function renderToday() {
   if (state.birthday) {
     const bd = new Date(state.birthday);
     const sameDay = today.getDate() === bd.getDate() && today.getMonth() === bd.getMonth();
-    bdayNote.innerHTML = sameDay ? `<div class="bday-note">🎂 Сегодня твой день рождения! 🎂</div>` : '';
+    
+    // Проверяем, будущий ли это день рождения (не сегодня, но в будущем)
+    const realToday = new Date(); realToday.setHours(0,0,0,0);
+    const sel = new Date(today); sel.setHours(0,0,0,0);
+    const isFutureBday = sameDay && sel > realToday;
+    
+    // Проверяем, получен ли уже подарок в этом году
+    const thisYear = String(new Date().getFullYear());
+    const giftReceived = state.lastBirthdayGift === thisYear;
+    
+    if (sameDay && !giftReceived && !isFutureBday) {
+      // Сегодня ДР и подарок ещё не получен — показываем сегодняшнюю подпись
+      bdayNote.innerHTML = `<div class="bday-note">🎂 Сегодня твой день рождения! 🎂</div>`;
+    } else if (isFutureBday) {
+      // Будущий ДР — показываем «Тебя будет ждать подарок»
+      bdayNote.innerHTML = `<div class="bday-note">🎁 Тебя будет ждать подарок</div>`;
+    } else {
+      bdayNote.innerHTML = '';
+    }
   } else bdayNote.innerHTML = '';
 
   const scheduled = state.habits.filter(h => isHabitScheduled(h, today));
@@ -4783,7 +4799,44 @@ function renderToday() {
   enableSwipe(list, key);
   enableDrag();
 }
+/* ============ ЛИСТАНИЕ ДНЕЙ В ДНЕВНИКЕ ============ */
+function changeDiaryDay(delta) {
+  const d = new Date(diarySelectedDate);
+  d.setDate(d.getDate() + delta);
+  diarySelectedDate = d;
+  renderToday();
+}
 
+function goToDiaryToday() {
+  diarySelectedDate = new Date();
+  renderToday();
+}
+
+function formatDiaryDate(date) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(date); d.setHours(0,0,0,0);
+  const diff = Math.round((d - today) / (1000*60*60*24));
+  if (diff === 0) return 'Сегодня';
+  if (diff === -1) return 'Вчера';
+  if (diff === 1) return 'Завтра';
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  return `${dd}.${mm}`;
+}
+
+function updateDiaryDateUI() {
+  const label = document.getElementById('dateLabel');
+  if (label) label.textContent = formatDiaryDate(diarySelectedDate);
+  const todayBtn = document.getElementById('todayBtn');
+  if (todayBtn) {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const d = new Date(diarySelectedDate); d.setHours(0,0,0,0);
+    todayBtn.style.display = (d.getTime() === today.getTime()) ? 'none' : 'inline-block';
+  }
+}
+function getDiaryDayKey() {
+  return dateKey(diarySelectedDate);
+}
 function renderTodayCard(card, dayKey, e) {
   const { habit: h, timeIndex } = card;
 
@@ -4891,10 +4944,17 @@ function renderTodayCard(card, dayKey, e) {
 
 /* ========== HIDE FROM TODAY ========== */
 function hideHabitFromToday(habitId) {
-  const today = new Date();
-  const key = dateKey(today);
+  // Нельзя скрывать ритуалы на прошедшие дни
+  const realToday = new Date(); realToday.setHours(0,0,0,0);
+  const selected = new Date(diarySelectedDate); selected.setHours(0,0,0,0);
+  if (selected.getTime() < realToday.getTime()) {
+    showToast('Нельзя скрыть ритуал на прошедший день');
+    return;
+  }
 
-  const scheduled = state.habits.filter(h => isHabitScheduled(h, today));
+  const key = dateKey(diarySelectedDate);
+
+  const scheduled = state.habits.filter(h => isHabitScheduled(h, diarySelectedDate));
   const isScheduled = scheduled.some(s => s.id === habitId);
 
   if (!isScheduled && state.extra[key] && state.extra[key].includes(habitId)) {
@@ -5604,6 +5664,93 @@ function renderRituals() {
   }).join('');
 }
 
+function openAllRitualsModal() {
+  renderAllRitualsList();
+  document.getElementById('allRitualsModal').classList.add('active');
+}
+
+function setRitualSortModal(type) {
+  if (ritualSortModal === type) {
+    ritualSortAscModal = !ritualSortAscModal;
+  } else {
+    ritualSortModal = type;
+    ritualSortAscModal = (type === 'alpha');
+  }
+  renderAllRitualsList();
+}
+
+function toggleRitualSortDirModal() {
+  ritualSortAscModal = !ritualSortAscModal;
+  renderAllRitualsList();
+}
+
+function renderAllRitualsList() {
+  const list = document.getElementById('allRitualsList');
+  const sortBar = document.getElementById('ritualSortBarModal');
+  const e = getThemeEmoji();
+  
+  if (state.habits.length === 0) {
+    list.innerHTML = `<div class="empty"><span class="emoji">${e.empty}</span>Пока ничего нет.</div>`;
+    if (sortBar) sortBar.style.display = 'none';
+    return;
+  }
+
+  if (sortBar) {
+    sortBar.style.display = state.habits.length > 1 ? 'flex' : 'none';
+    sortBar.querySelectorAll('.sort-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.sort === ritualSortModal);
+    });
+    const dirBtn = document.getElementById('sortDirBtnModal');
+    if (dirBtn) dirBtn.textContent = ritualSortAscModal ? '↑' : '↓';
+  }
+
+  function getFreqWeight(h) {
+    switch (h.freq) {
+      case 'daily': return 5;
+      case 'multi': return 4;
+      case 'weekly': return 3;
+      case 'monthly': return 2;
+      case 'once': return 1;
+      default: return 0;
+    }
+  }
+
+  const sorted = state.habits.slice().sort((a, b) => {
+    let res = 0;
+    if (ritualSortModal === 'alpha') {
+      res = a.name.localeCompare(b.name, 'ru');
+    } else {
+      const wa = getFreqWeight(a);
+      const wb = getFreqWeight(b);
+      if (wa !== wb) {
+        res = wb - wa;
+      } else {
+        res = a.name.localeCompare(b.name, 'ru');
+      }
+    }
+    return ritualSortAscModal ? -res : res;
+  });
+
+  list.innerHTML = sorted.map(h => {
+    let doneBadge = '';
+    // ... (можно оставить как в renderRituals, но это не обязательно)
+    const timeBadge = (h.timeLabel && h.freq !== 'multi') ? `<span class="badge time">${escapeHtml(h.timeLabel)}</span>` : '';
+    return `
+      <div class="card" onclick="closeModal('allRitualsModal'); openHabitModal('${h.id}')" style="cursor: pointer;">
+        <div class="habit-info">
+          <div class="habit-name">${escapeHtml(h.name)}</div>
+          <div class="habit-meta">
+            ${timeBadge}
+            <span class="badge">+${h.points} ${e.points}</span>
+            <span class="badge freq">${freqToText(h)}</span>
+          </div>
+        </div>
+        <button class="edit-btn" onclick="event.stopPropagation(); closeModal('allRitualsModal'); openHabitModal('${h.id}')">✏️</button>
+      </div>
+    `;
+  }).join('');
+}
+  
 function setRitualSort(type) {
   if (ritualSort === type) {
     // Если кликнули на уже активную — меняем направление
@@ -5719,131 +5866,15 @@ function renderCalendar() {
     html += `<div class="${cls}" onclick="selectDay(${calYear},${calMonth},${d})">${d}${dot}${cake}</div>`;
   }
   grid.innerHTML = html;
-  updateCalTodayBtn();
-  renderCalDayList();
 }
 
-function updateCalTodayBtn() {
-  const btn = document.getElementById('calTodayBtn');
-  if (!btn) return;
-  const now = new Date();
-  const todayY = now.getFullYear();
-  const todayM = now.getMonth();
-  const todayD = now.getDate();
-  const todayMid = new Date(todayY, todayM, todayD).getTime();
-
-  const isCurrentMonth = (calYear === todayY && calMonth === todayM);
-  const isTodaySelected = selectedDate && selectedDate.getTime() === todayMid;
-
-  if (isCurrentMonth && isTodaySelected) {
-    btn.disabled = true;
-  } else {
-    btn.disabled = false;
-  }
+function selectDay(y, m, d) {
+  diarySelectedDate = new Date(y, m, d);
+  closeModal('calendarModal');
+  renderToday();
 }
 
-function goToTodayInCalendar() {
-  const now = new Date();
-  calYear = now.getFullYear();
-  calMonth = now.getMonth();
-  selectedDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  renderCalendar();
-}
-function selectDay(y, m, d) { selectedDate = new Date(y, m, d); renderCalendar(); }
-function renderCalDayList() {
-  if (!selectedDate) return;
-  const title = document.getElementById('calDayTitle');
-  const list = document.getElementById('calDayList');
-  const addBtnContainer = document.getElementById('calAddBtn');
-  const e = getThemeEmoji();
-  const todayMid = new Date(); todayMid.setHours(0,0,0,0);
-  const sameAsToday = selectedDate.getTime() === todayMid.getTime();
-  const dateStr = sameAsToday ? 'Сегодня' : selectedDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
-  
-  const key = dateKey(selectedDate);
-  const scheduled = state.habits.filter(h => isHabitScheduled(h, selectedDate));
-  const excluded = state.excluded[key] || [];
-  const extra = state.extra[key] || [];
-
-  // Объединяем scheduled + extra (без дублей)
-  const scheduledIds = scheduled.map(h => h.id);
-  const extraHabits = extra
-    .filter(id => !scheduledIds.includes(id))
-    .map(id => state.habits.find(h => h.id === id))
-    .filter(Boolean);
-
-  const allForDay = scheduled.concat(extraHabits);
-  
-  // Фильтруем скрытые
-  const visible = allForDay.filter(h => !excluded.includes(h.id));
-
-  const isFutureBday = isBirthday(selectedDate) && selectedDate > todayMid && !sameAsToday;
-  title.textContent = `🎀 ${dateStr}`;
-  let noteHtml = '';
-  if (isFutureBday) noteHtml = `<div class="bday-note">🎁 Тебя будет ждать подарок</div>`;
-  
-  if (visible.length === 0 && !isFutureBday) {
-    list.innerHTML = noteHtml + `<div class="empty" style="padding:16px;">Нет ритуалов на этот день</div>`;
-  } else {
-    const itemsHtml = visible.map(h => {
-      let status = '⬜';
-      if (h.type === 'numeric') {
-        const comp = (state.completions[key] || {})[`num-${h.id}`];
-        if (comp && comp.failed) status = '❌ провал';
-        else if (comp && comp.value !== undefined) status = comp.ok ? `✅ ${comp.value}` : `❌ ${comp.value}`;
-      } else if (h.freq === 'multi') {
-        const max = h.multi || 2;
-        let done = 0;
-        for (let i = 0; i < max; i++) if ((state.completions[key] || {})[`multi-${h.id}-${i}`] === 'done') done++;
-        status = done > 0 ? `✅ ${done}/${max}` : '⬜';
-      } else {
-        const c = (state.completions[key] || {})[`simple-${h.id}`];
-        if (c === 'done') status = '✅';
-        else if (c === 'fail') status = '❌';
-      }
-      return `
-        <div class="card" style="padding:12px 16px;">
-          <div style="font-size:18px;min-width:40px;text-align:center;">${status}</div>
-          <div class="habit-info">
-            <div class="habit-name">${escapeHtml(h.name)}</div>
-            <div class="habit-meta"><span class="badge">${h.points} ${e.points}</span></div>
-          </div>
-        </div>
-      `;
-    }).join('');
-    // ▼▼▼ ДОБАВЛЯЕМ КЛЮЧ В КОНЕЦ СПИСКА ▼▼▼
-    const aprilKeyHtml = `<div style="text-align: center; margin-top: 15px; font-size: 20px;">${renderAprilKey('calendar', 'dim-key')}</div>`;
-    list.innerHTML = noteHtml + itemsHtml + aprilKeyHtml;
-  }
-  // Блок добавления — только для сегодня и будущих
-  const addSection = document.getElementById('calAddSection');
-  if (addSection) {
-    if (selectedDate >= todayMid) {
-      addSection.style.display = 'block';
-      // Привязываем события к полю ввода (один раз)
-      const inp = document.getElementById('calSubtaskInput');
-      if (inp && !inp.dataset.bound) {
-        inp.dataset.bound = '1';
-        inp.addEventListener('input', updateCalSuggestions);
-        inp.addEventListener('focus', updateCalSuggestions);
-        inp.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            addCalFromInput();
-          }
-          if (e.key === 'Escape') {
-            const s = document.getElementById('calSubtaskSuggestions');
-            if (s) { s.style.display = 'none'; s.innerHTML = ''; }
-          }
-        });
-      }
-    } else {
-      addSection.style.display = 'none';
-    }
-  }
-}
 // ========== CALENDAR SUBTASK SUGGESTIONS ==========
-
 function updateCalSuggestions() {
   const container = document.getElementById('calSubtaskSuggestions');
   const input = document.getElementById('calSubtaskInput');
@@ -6107,12 +6138,12 @@ function renderHistoryModal() {
 const weekdaysSelected = new Set();
 let multiPartsSelected = [];
 let currentTimeLabel = '';
-let habitEditMode = 'main';
-let tplEditingIndex = -1;
 let suggestionsEnabled = false; // включаем подсказки только в «Сегодня»
 const monthlyDaysSelected = new Set(); // выбранные числа месяца
 let ritualSort = 'freq';    // 'freq' или 'alpha'
 let ritualSortAsc = false;  // false = по убыванию, true = по возрастанию
+let ritualSortModal = 'freq';
+let ritualSortAscModal = false;
 
 // ========== MINI CALENDAR (для monthly) ==========
 function renderMiniCalendar() {
@@ -6446,8 +6477,6 @@ function toggleMultiPreset(parts) {
 function clearMultiPreset() { multiPartsSelected = []; onMultiInput(); }
 
 function openHabitModal(id) {
-  habitEditMode = 'main';
-  tplEditingIndex = -1;
   const modal = document.getElementById('habitModal');
   const title = document.getElementById('habitModalTitle');
   const delBtn = document.getElementById('habitDeleteBtn');
@@ -6531,49 +6560,6 @@ function openHabitModal(id) {
     if (input) input.value = '';
     delBtn.style.display = 'none';
   }
-  buildTimeLabelChips();
-  onTypeChange();
-  onFreqChange();
-  modal.classList.add('active');
-  setTimeout(() => document.getElementById('habitName').focus(), 300);
-}
-
-function openHabitModalForTpl(tplRitual, index) {
-  habitEditMode = { tplEditor: true };
-  tplEditingIndex = index;
-  const modal = document.getElementById('habitModal');
-  const title = document.getElementById('habitModalTitle');
-  const delBtn = document.getElementById('habitDeleteBtn');
-  buildWeekdayChips();
-  weekdaysSelected.clear();
-  multiPartsSelected = [];
-  currentTimeLabel = '';
-
-  title.textContent = index >= 0 ? 'Редактировать в шаблоне 🎀' : 'Новый ритуал в шаблон 🎀';
-  document.getElementById('habitId').value = '';
-  document.getElementById('habitName').value = tplRitual.name || '';
-  document.getElementById('habitPoints').value = tplRitual.points || 10;
-  document.getElementById('habitType').value = tplRitual.type || 'check';
-  document.getElementById('habitNumericOp').value = tplRitual.numericOp || 'max';
-  document.getElementById('habitNumericTarget').value = tplRitual.numericTarget || 1800;
-  document.getElementById('habitNumericUnit').value = tplRitual.numericUnit || '';
-  document.getElementById('habitFreq').value = tplRitual.freq || 'daily';
-  document.getElementById('habitMulti').value = tplRitual.multi || 2;
-   // Старое поле удалено — используем новое (monthlyDays)
-  const mDaysField = document.getElementById('habitMonthlyDays');
-  if (mDaysField) {
-    const days = tplRitual.monthlyDays || (tplRitual.monthlyDay ? [tplRitual.monthlyDay] : []);
-    mDaysField.value = days.slice().sort((a,b) => a - b).join(', ');
-  }
-  document.getElementById('habitOnceDate').value = tplRitual.onceDate || dateKey(new Date());
-  currentTimeLabel = tplRitual.timeLabel || '';
-  (tplRitual.weekdays || []).forEach(wd => {
-    weekdaysSelected.add(wd);
-    const chip = document.querySelector(`#weekdaysChips .chip[data-wd="${wd}"]`);
-    if (chip) chip.classList.add('active');
-  });
-  multiPartsSelected = tplRitual.multiParts ? tplRitual.multiParts.slice() : [];
-  delBtn.style.display = 'none';
   buildTimeLabelChips();
   onTypeChange();
   onFreqChange();
@@ -6727,45 +6713,10 @@ function saveHabit() {
     habit.createdAt = dateKey(new Date());
     state.habits.push(habit);
   }
-
   save();
   closeModal('habitModal');
-
-  // Если мы пришли из шаблона — добавляем ритуал в него и возвращаемся
-  if (window._returnToTemplate && tplEditorState) {
-    window._returnToTemplate = false;
-    // Добавляем в шаблон
-    const alreadyIn = tplEditorState.rituals.some(r => r.id === habit.id);
-    if (!alreadyIn) {
-      tplEditorState.rituals.push({
-        id: habit.id,
-        name: habit.name,
-        points: habit.points,
-        type: habit.type || 'check',
-        freq: habit.freq || 'daily',
-        multi: habit.multi || 1,
-        multiParts: habit.multiParts ? habit.multiParts.slice() : [],
-        weekdays: habit.weekdays ? habit.weekdays.slice() : [],
-        monthlyDays: habit.monthlyDays ? habit.monthlyDays.slice() : [],
-        onceDate: habit.onceDate || '',
-        timeLabel: habit.timeLabel || '',
-        untilDone: habit.untilDone || false,
-        numericOp: habit.numericOp,
-        numericTarget: habit.numericTarget,
-        numericUnit: habit.numericUnit
-      });
-    }
-    // Перерисовываем списки и открываем редактор шаблона
-    renderToday(); renderRituals(); renderCalendar();
-    setTimeout(() => {
-      openTplEditor();
-    }, 200);
-    showToast('Добавлено в шаблон');
-    return;
-  }
-
   renderToday(); renderRituals(); renderCalendar();
-  showToast(id ? 'Обновлено' : 'Ритуал добавлен 🎀');
+  showToast(id ? 'Обновлено' : 'Ритуал добавлен');
 }
 
 // ========== DUPLICATE DIALOG (для вкладки «Ритуалы») ==========
@@ -6967,577 +6918,6 @@ document.addEventListener('keydown', e => {
     e.preventDefault(); saveNameModal();
   }
 });
-
-/* ========== STATISTICS ========== */
-let statPeriod = 'all';
-function openStats() {
-  document.getElementById('statsModal').classList.add('active');
-  setStatPeriod(statPeriod);
-}
-function setStatPeriod(p) {
-  statPeriod = p;
-  document.querySelectorAll('#statPeriod button').forEach(b => {
-    b.classList.toggle('active', b.dataset.period === p);
-  });
-  renderStats();
-}
-function getPeriodRange(period) {
-  const today = new Date(); today.setHours(0,0,0,0);
-  let from = null;
-  if (period === 'week') { from = new Date(today); from.setDate(from.getDate() - 6); }
-  else if (period === 'month') { from = new Date(today); from.setDate(from.getDate() - 29); }
-  return { from, to: today };
-}
-function renderStats() {
-  const list = document.getElementById('statsList');
-  const e = getThemeEmoji();
-  if (state.habits.length === 0) {
-    list.innerHTML = `<div class="stat-empty"><span class="emoji">${e.empty}</span>Пока нечего показывать</div>`;
-    return;
-  }
-  const { from, to } = getPeriodRange(statPeriod);
-  const stats = state.habits.map(h => computeStat(h, from, to));
-  stats.sort((a, b) => b.pct - a.pct);
-  list.innerHTML = stats.map(s => {
-    const pctClass = s.pct >= 70 ? 'high' : (s.pct >= 40 ? 'mid' : 'low');
-    let linesHtml = '';
-    if (s.type === 'simple') {
-      linesHtml = `<div class="stat-line"><span>✅ <strong>${s.doneDays}</strong> из <strong>${s.scheduledDays}</strong> дней</span></div>`;
-    } else if (s.type === 'multi') {
-      linesHtml = `<div class="stat-line">
-        <span>🎯 Слоты: <strong>${s.doneSlots}</strong>/${s.scheduledSlots} (${s.slotPct}%)</span>
-        <span>📅 Полные дни: <strong>${s.fullDays}</strong>/${s.scheduledDays} (${s.dayPct}%)</span>
-      </div>`;
-    } else if (s.type === 'numeric') {
-      linesHtml = `<div class="stat-line"><span>✅ <strong>${s.doneDays}</strong> из <strong>${s.scheduledDays}</strong> дней</span></div>`;
-    }
-    return `
-      <div class="stat-card">
-        <div class="stat-header">
-          <div class="stat-name">${escapeHtml(s.habit.name)}</div>
-          <div class="stat-pct ${pctClass}">${s.pct}%</div>
-        </div>
-        <div class="stat-bar"><div class="stat-bar-fill" style="width:${s.pct}%"></div></div>
-        ${linesHtml}
-      </div>
-    `;
-  }).join('');
-}
-function computeStat(h, from, to) {
-  let startDate = from ? new Date(from) : null;
-  if (!startDate) {
-    const allKeys = Object.keys(state.completions);
-    if (allKeys.length === 0) startDate = new Date(to);
-    else startDate = new Date(allKeys.sort()[0]);
-  }
-  const days = [];
-  const cur = new Date(startDate); cur.setHours(0,0,0,0);
-  const end = new Date(to); end.setHours(0,0,0,0);
-  while (cur <= end) { days.push(new Date(cur)); cur.setDate(cur.getDate() + 1); }
-  let scheduledDays = 0, doneDays = 0, scheduledSlots = 0, doneSlots = 0, fullDays = 0;
-  days.forEach(day => {
-    if (!isHabitScheduled(h, day)) return;
-    const key = dateKey(day);
-    const comp = state.completions[key] || {};
-    if (h.type === 'numeric') {
-      scheduledDays++;
-      const c = comp[`num-${h.id}`];
-      if (c && c.ok) doneDays++;
-    } else if (h.freq === 'multi') {
-      const max = h.multi || 2;
-      scheduledDays++;
-      scheduledSlots += max;
-      let localDone = 0;
-      for (let i = 0; i < max; i++) if (comp[`multi-${h.id}-${i}`] === 'done') localDone++;
-      doneSlots += localDone;
-      if (localDone === max) fullDays++;
-    } else {
-      scheduledDays++;
-      if (comp[`simple-${h.id}`] === 'done') doneDays++;
-    }
-  });
-  let pct = 0;
-  if (h.type === 'numeric' || h.freq !== 'multi') {
-    pct = scheduledDays > 0 ? Math.round(doneDays / scheduledDays * 100) : 0;
-  } else {
-    pct = scheduledSlots > 0 ? Math.round(doneSlots / scheduledSlots * 100) : 0;
-  }
-  return {
-    habit: h,
-    type: h.type === 'numeric' ? 'numeric' : (h.freq === 'multi' ? 'multi' : 'simple'),
-    scheduledDays, doneDays, scheduledSlots, doneSlots,
-    slotPct: scheduledSlots > 0 ? Math.round(doneSlots / scheduledSlots * 100) : 0,
-    dayPct: scheduledDays > 0 ? Math.round(fullDays / scheduledDays * 100) : 0,
-    fullDays, pct
-  };
-}
-
-/* ========== TEMPLATES ========== */
-let tplTab = 'preset';
-let tplPreviewSource = null;
-let tplNameCallback = null;
-let tplEditorState = null;
-
-function openTemplatesModal() {
-  tplTab = 'preset';
-  document.querySelectorAll('#tplTabs button').forEach(b => {
-    b.classList.toggle('active', b.dataset.tpltab === 'preset');
-  });
-  renderTemplatesList();
-  document.getElementById('templatesModal').classList.add('active');
-}
-function setTplTab(tab) {
-  tplTab = tab;
-  document.querySelectorAll('#tplTabs button').forEach(b => {
-    b.classList.toggle('active', b.dataset.tpltab === tab);
-  });
-  renderTemplatesList();
-}
-function renderTemplatesList() {
-  const list = document.getElementById('tplList');
-  if (tplTab === 'preset') {
-    list.innerHTML = PRESET_TEMPLATES.map(t => `
-      <div class="tpl-card">
-        <div class="tpl-clickable" onclick="openTplPreview('preset', '${t.id}')">
-          <div class="tpl-name">${escapeHtml(t.name)}</div>
-          <div class="tpl-count">${t.rituals.length} ритуалов</div>
-        </div>
-      </div>
-    `).join('');
-  } else {
-    if (state.templates.length === 0) {
-      list.innerHTML = `<div class="tpl-hint">Пока нет своих шаблонов</div>`;
-    } else {
-      list.innerHTML = state.templates.map(t => `
-        <div class="tpl-card">
-          <div class="tpl-clickable" onclick="openTplPreview('custom', '${t.id}')">
-            <div class="tpl-name">${escapeHtml(t.name)}</div>
-            <div class="tpl-count">${t.rituals.length} ритуалов</div>
-          </div>
-          <div class="tpl-actions">
-            <button class="tpl-mini-btn" onclick="renameTemplate('${t.id}')" title="Переименовать">✏️</button>
-            <button class="tpl-mini-btn" onclick="editTemplate('${t.id}')" title="Редактировать">📝</button>
-            <button class="tpl-mini-btn" onclick="deleteTemplate('${t.id}')" title="Удалить">🗑</button>
-          </div>
-        </div>
-      `).join('');
-    }
-  }
-}
-
-function openTplPreview(source, id) {
-  let rituals = [];
-  let title = 'Добавить ритуалы';
-  if (source === 'preset') {
-    const t = PRESET_TEMPLATES.find(x => x.id === id);
-    if (!t) return;
-    rituals = t.rituals;
-    title = t.name;
-  } else if (source === 'custom') {
-    const t = state.templates.find(x => x.id === id);
-    if (!t) return;
-    rituals = t.rituals;
-    title = t.name;
-  }
-  tplPreviewSource = { rituals: rituals.map(r => ({ ...r, _checked: true })) };
-  document.getElementById('tplPreviewTitle').textContent = title;
-  renderTplChecklist();
-  document.getElementById('tplPreviewModal').classList.add('active');
-}
-function renderTplChecklist() {
-  const list = document.getElementById('tplChecklist');
-  list.innerHTML = tplPreviewSource.rituals.map((r, i) => `
-    <div class="tpl-check-item" onclick="toggleTplCheck(${i})">
-      <div class="tpl-checkbox ${r._checked ? 'checked' : ''}">✓</div>
-      <div class="tpl-check-name">${escapeHtml(r.name)}</div>
-      <div class="tpl-check-pts">+${r.points}</div>
-    </div>
-  `).join('');
-}
-function toggleTplCheck(i) {
-  tplPreviewSource.rituals[i]._checked = !tplPreviewSource.rituals[i]._checked;
-  renderTplChecklist();
-}
-
-function addSelectedFromTemplate() {
-  const selected = tplPreviewSource.rituals.filter(r => r._checked);
-  if (selected.length === 0) { showToast('Ничего не выбрано 💕'); return; }
-
-  let added = 0;
-  let skipped = 0;
-
-  selected.forEach(r => {
-    // Проверяем, есть ли уже такой ритуал (без учёта регистра)
-    const normalized = r.name.trim().toLowerCase();
-    const existing = state.habits.find(h => h.name.trim().toLowerCase() === normalized);
-
-    if (existing) {
-      // Уже есть — пропускаем
-      skipped++;
-      return;
-    }
-
-    // Создаём новый
-    const habit = {
-      id: uid(),
-      name: r.name,
-      points: r.points,
-      type: r.type || 'check',
-      freq: r.freq || 'daily',
-      multi: r.multi || 1,
-      multiParts: r.multiParts ? r.multiParts.slice() : [],
-      weekdays: r.weekdays ? r.weekdays.slice() : [],
-      monthlyDays: r.monthlyDays ? r.monthlyDays.slice() : [],
-      onceDate: r.onceDate || '',
-      timeLabel: r.timeLabel || '',
-      untilDone: r.untilDone || false,
-      createdAt: dateKey(new Date())
-    };
-    if (r.type === 'numeric') {
-      habit.numericOp = r.numericOp || 'max';
-      habit.numericTarget = r.numericTarget || 0;
-      habit.numericUnit = r.numericUnit || '';
-    }
-    state.habits.push(habit);
-    added++;
-  });
-
-  save();
-  closeModal('tplPreviewModal');
-  renderToday(); renderRituals(); renderCalendar();
-
-  if (added === 0 && skipped > 0) {
-    showToast('Все ритуалы уже в списке');
-  } else if (skipped > 0) {
-    showToast(`Добавлено ${added} (${skipped} уже было)`);
-  } else {
-    showToast(`Добавлено ${added}`);
-  }
-}
-
-function openTplNameModal(title, callback, initialValue) {
-  document.getElementById('tplNameTitle').textContent = title;
-  document.getElementById('tplNameInput').value = initialValue || '';
-  tplNameCallback = callback;
-  document.getElementById('tplNameModal').classList.add('active');
-  setTimeout(() => document.getElementById('tplNameInput').focus(), 300);
-}
-function confirmTplName() {
-  const v = document.getElementById('tplNameInput').value.trim();
-  if (!v) { showToast('Введи название'); return; }
-  const cb = tplNameCallback;
-  tplNameCallback = null;
-  closeModal('tplNameModal');
-  if (cb) cb(v);
-}
-
-function saveCurrentAsTemplate() {
-  if (state.habits.length === 0) { showToast('Нет ритуалов для сохранения'); return; }
-  openTplNameModal('Название шаблона', (name) => {
-    state.templates.push({
-      id: uid(),
-      name,
-      rituals: state.habits.map(h => ({ ...h, id: uid() }))
-    });
-    save();
-    setTplTab('custom');
-    showToast('Шаблон сохранён');
-  });
-}
-
-function createTemplateFromScratch() {
-  openTplNameModal('Название нового шаблона', (name) => {
-    tplEditorState = { mode: 'new', tplId: null, name, rituals: [] };
-    closeModal('templatesModal');
-    openTplEditor();
-  });
-}
-
-function editTemplate(id) {
-  const tpl = state.templates.find(t => t.id === id);
-  if (!tpl) return;
-  tplEditorState = { mode: 'edit', tplId: id, name: tpl.name, rituals: tpl.rituals.map(r => ({ ...r })) };
-  closeModal('templatesModal');
-  openTplEditor();
-}
-function renameTemplate(id) {
-  const tpl = state.templates.find(t => t.id === id);
-  if (!tpl) return;
-  openTplNameModal('Переименовать шаблон', (newName) => {
-    tpl.name = newName;
-    save();
-    renderTemplatesList();
-    showToast('Переименовано');
-  }, tpl.name);
-}
-async function deleteTemplate(id) {
-  const ok = await showConfirm('Удалить этот шаблон?', {
-    title: 'Удалить шаблон',
-    okText: 'Удалить',
-    danger: true
-  });
-  if (!ok) return;
-  state.templates = state.templates.filter(t => t.id !== id);
-  save();
-  renderTemplatesList();
-  showToast('Шаблон удалён 🗑');
-}
-function openTplEditor() {
-  if (!tplEditorState) return;
-  document.getElementById('tplEditTitle').textContent = tplEditorState.mode === 'new'
-    ? 'Новый шаблон: ' + tplEditorState.name
-    : 'Шаблон: ' + tplEditorState.name;
-
-  // Очищаем поле ввода и подсказки
-  const inp = document.getElementById('tplSubtaskInput');
-  if (inp) inp.value = '';
-  const sug = document.getElementById('tplSubtaskSuggestions');
-  if (sug) { sug.style.display = 'none'; sug.innerHTML = ''; }
-
-  // Привязываем события к полю (один раз)
-  if (inp && !inp.dataset.bound) {
-    inp.dataset.bound = '1';
-    inp.addEventListener('input', updateTplSubtaskSuggestions);
-    inp.addEventListener('focus', updateTplSubtaskSuggestions);
-    inp.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        addTplSubtaskFromInput();
-      }
-      if (e.key === 'Escape') {
-        const s = document.getElementById('tplSubtaskSuggestions');
-        if (s) { s.style.display = 'none'; s.innerHTML = ''; }
-      }
-    });
-  }
-
-  renderTplEditorList();
-  document.getElementById('tplEditModal').classList.add('active');
-}
-
-function renderTplEditorList() {
-  const list = document.getElementById('tplEditList');
-  if (!tplEditorState || tplEditorState.rituals.length === 0) {
-    list.innerHTML = `<div class="tpl-hint">Добавь хотя бы один ритуал</div>`;
-    return;
-  }
-  list.innerHTML = tplEditorState.rituals.map((r, i) => `
-    <div class="tpl-ritual-row">
-      <div class="habit-info">
-        <div class="habit-name">${escapeHtml(r.name)}</div>
-        <div class="habit-meta">
-          <span class="badge">+${r.points}</span>
-          <span class="badge freq">${freqToText(r)}</span>
-        </div>
-      </div>
-      <button class="tpl-mini-btn" onclick="editTplRitual(${i})" title="Редактировать">✏️</button>
-      <button class="tpl-mini-btn" onclick="removeTplRitual(${i})" title="Убрать из шаблона">🗑</button>
-    </div>
-  `).join('');
-
-  // Перерисовываем подсказки (если поле не пустое)
-  const inp = document.getElementById('tplSubtaskInput');
-  if (inp && inp.value.trim()) {
-    updateTplSubtaskSuggestions();
-  }
-}
-function editTplRitual(i) {
-  if (!tplEditorState) return;
-  const r = tplEditorState.rituals[i];
-  openHabitModalForTpl(r, i);
-}
-async function removeTplRitual(i) {
-  if (!tplEditorState) return;
-  const ok = await showConfirm('Удалить ритуал из шаблона?', {
-    title: 'Удалить из шаблона',
-    okText: 'Удалить',
-    danger: true
-  });
-  if (!ok) return;
-  tplEditorState.rituals.splice(i, 1);
-  renderTplEditorList();
-}
-// Открыть полную модалку создания ритуала (для добавления в шаблон)
-function addRitualToCurrentTemplate() {
-  openHabitModalForTemplateNew();
-}
-
-// ========== SUBTASK SUGGESTIONS для шаблонов ==========
-
-// Показ подсказок при вводе в поле шаблона
-function updateTplSubtaskSuggestions() {
-  const container = document.getElementById('tplSubtaskSuggestions');
-  const input = document.getElementById('tplSubtaskInput');
-  if (!container || !input) return;
-
-  const query = (input.value || '').trim().toLowerCase();
-  if (!query) {
-    container.style.display = 'none';
-    container.innerHTML = '';
-    return;
-  }
-
-  // Какие ID уже в шаблоне
-  const currentIds = tplEditorState ? tplEditorState.rituals.map(r => r.id).filter(Boolean) : [];
-
-  // Ищем: по всему тексту, без учёта регистра
-  const matches = [];
-  state.habits.forEach(h => {
-    const nameLower = h.name.toLowerCase();
-    const idx = nameLower.indexOf(query);
-    if (idx === -1) return;
-    matches.push({ habit: h, pos: idx });
-  });
-
-  // Сортировка: сначала совпадение в начале, потом по позиции, потом по алфавиту
-  matches.sort((a, b) => {
-    const aStart = a.pos === 0 ? 0 : 1;
-    const bStart = b.pos === 0 ? 0 : 1;
-    if (aStart !== bStart) return aStart - bStart;
-    if (a.pos !== b.pos) return a.pos - b.pos;
-    return a.habit.name.localeCompare(b.habit.name);
-  });
-
-  const top = matches.slice(0, 5);
-  if (top.length === 0) {
-    container.style.display = 'none';
-    container.innerHTML = '';
-    return;
-  }
-
-  container.innerHTML = top.map(m => {
-    const inTpl = currentIds.includes(m.habit.id);
-    const checkHtml = inTpl ? `<span class="check-mark">✓</span>` : '';
-    return `
-      <div class="suggestion-item" onclick="pickTplSubtask('${m.habit.id}')">
-        <span>${escapeHtml(m.habit.name)}</span>
-        ${checkHtml}
-      </div>
-    `;
-  }).join('');
-  container.style.display = 'block';
-}
-
-// Тап по подсказке — добавить ритуал в шаблон
-function pickTplSubtask(id) {
-  if (!tplEditorState) return;
-  const existing = state.habits.find(h => h.id === id);
-  if (!existing) return;
-
-  // Проверяем, есть ли уже в шаблоне
-  const alreadyIn = tplEditorState.rituals.some(r => r.id === id);
-  if (alreadyIn) {
-    showToast('Уже в списке');
-    return;
-  }
-
-  // Добавляем копию ритуала в шаблон
-  tplEditorState.rituals.push({
-    id: existing.id,
-    name: existing.name,
-    points: existing.points,
-    type: existing.type || 'check',
-    freq: existing.freq || 'daily',
-    multi: existing.multi || 1,
-    multiParts: existing.multiParts ? existing.multiParts.slice() : [],
-    weekdays: existing.weekdays ? existing.weekdays.slice() : [],
-    monthlyDays: existing.monthlyDays ? existing.monthlyDays.slice() : [],
-    onceDate: existing.onceDate || '',
-    timeLabel: existing.timeLabel || '',
-    untilDone: existing.untilDone || false,
-    numericOp: existing.numericOp,
-    numericTarget: existing.numericTarget,
-    numericUnit: existing.numericUnit
-  });
-
-  renderTplEditorList();
-  // Очищаем поле и подсказки
-  const input = document.getElementById('tplSubtaskInput');
-  if (input) input.value = '';
-  const sug = document.getElementById('tplSubtaskSuggestions');
-  if (sug) { sug.style.display = 'none'; sug.innerHTML = ''; }
-  input && input.focus();
-}
-
-// Enter / «+» в поле шаблона
-function addTplSubtaskFromInput() {
-  const input = document.getElementById('tplSubtaskInput');
-  if (!input) return;
-  const name = input.value.trim();
-  if (!name) return;
-
-  // Проверяем, есть ли уже такой ритуал (без учёта регистра)
-  const normalized = name.toLowerCase();
-  const existing = state.habits.find(h => h.name.trim().toLowerCase() === normalized);
-
-  if (existing) {
-    // Уже есть в библиотеке — добавляем в шаблон
-    if (!tplEditorState) return;
-    const alreadyIn = tplEditorState.rituals.some(r => r.id === existing.id);
-    if (alreadyIn) {
-      showToast('Уже в списке');
-      return;
-    }
-    pickTplSubtask(existing.id);
-    return;
-  }
-
-  // Не существует — открываем полную модалку создания
-  // с предзаполненным названием, и после сохранения вернёмся в шаблон
-  openHabitModalForTemplateNew(name);
-}
-
-// Сохранить текущий черновик шаблона перед открытием модалки создания
-function saveTplDraftBeforeModal() {
-  // tplEditorState уже содержит всё, что нужно
-  // просто закроем модалку шаблона и запомним, что мы вернёмся
-}
-
-// Открыть полную модалку создания нового ритуала,
-// после сохранения ритуал добавится в шаблон
-function openHabitModalForTemplateNew(prefillName) {
-  // Запоминаем, что нужно вернуться в шаблон
-  window._returnToTemplate = true;
-  // Закрываем модалку шаблона
-  document.getElementById('tplEditModal').classList.remove('active');
-  // Открываем обычную модалку создания
-  openHabitModal();
-  // Если передано имя — заполняем
-  if (prefillName) {
-    setTimeout(() => {
-      const nameField = document.getElementById('habitName');
-      if (nameField) nameField.value = prefillName;
-    }, 100);
-  }
-}
-function closeTplEditor() {
-  tplEditorState = null;
-  closeModal('tplEditModal');
-  openTemplatesModal();
-}
-function saveTplEditor() {
-  if (!tplEditorState) return;
-  if (tplEditorState.rituals.length === 0) { showToast('Добавь хотя бы один ритуал'); return; }
-  if (tplEditorState.mode === 'new') {
-    state.templates.push({
-      id: uid(),
-      name: tplEditorState.name,
-      rituals: tplEditorState.rituals.map(r => ({ ...r, id: uid() }))
-    });
-  } else {
-    const tpl = state.templates.find(t => t.id === tplEditorState.tplId);
-    if (tpl) {
-      tpl.name = tplEditorState.name;
-      tpl.rituals = tplEditorState.rituals.map(r => ({ ...r, id: r.id || uid() }));
-    }
-  }
-  save();
-  tplEditorState = null;
-  closeModal('tplEditModal');
-  openTemplatesModal();
-  setTplTab('custom');
-  showToast('Шаблон сохранён');
-}
 
 /* ========== GIFTS ========== */
 function claimBirthdayGift() {
