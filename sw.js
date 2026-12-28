@@ -1,5 +1,5 @@
 /* Princess Treatment — Service Worker */
-const CACHE_NAME = 'princess-v30';
+const CACHE_NAME = 'princess-v31';
 const ASSETS = [
   './',
   './index.html',
