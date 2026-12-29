@@ -5745,12 +5745,11 @@ function renderAllRitualsList() {
 
   list.innerHTML = sorted.map(h => {
     let doneBadge = '';
-    // ... (можно оставить как в renderRituals, но это не обязательно)
     const timeBadge = (h.timeLabel && h.freq !== 'multi') ? `<span class="badge time">${escapeHtml(h.timeLabel)}</span>` : '';
     return `
       <div class="card" onclick="closeModal('allRitualsModal'); openHabitModal('${h.id}')" style="cursor: pointer;">
         <div class="habit-info">
-          <div class="habit-name">${escapeHtml(h.name)}</div>
+          <div class="habit-name">${highlightText(h.name, query ? [query] : [])}</div>
           <div class="habit-meta">
             ${timeBadge}
             <span class="badge">+${h.points} ${e.points}</span>
