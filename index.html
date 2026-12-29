@@ -2529,6 +2529,11 @@
 <div class="modal-overlay" id="allRitualsModal">
   <div class="modal">
     <div class="modal-title">Все ритуалы 📋</div>
+    <!-- ▼▼▼ ПОЛЕ ПОИСКА ▼▼▼ -->
+    <div class="faq-search-wrap" style="margin-bottom: 10px;">
+      <input type="text" class="faq-search" id="allRitualsSearch" placeholder="Поиск по ритуалам..." autocomplete="off" oninput="renderAllRitualsList()">
+    </div>
+    <!-- ▲▲▲ КОНЕЦ ▲▲▲ -->
     <div class="sort-bar" id="ritualSortBarModal" style="display:none;">
       <button class="sort-btn active" data-sort="freq" onclick="setRitualSortModal('freq')">По частоте</button>
       <button class="sort-btn" data-sort="alpha" onclick="setRitualSortModal('alpha')">По алфавиту</button>
@@ -5590,7 +5595,7 @@ function renderRituals() {
   }
 
   // Сортировка
-  const sorted = state.habits.slice().sort((a, b) => {
+  const sorted = habits.slice().sort((a, b) => {
     let res = 0;
     if (ritualSort === 'alpha') {
       res = a.name.localeCompare(b.name, 'ru');
@@ -5669,14 +5674,28 @@ function renderAllRitualsList() {
   const sortBar = document.getElementById('ritualSortBarModal');
   const e = getThemeEmoji();
   
+  const query = (document.getElementById('allRitualsSearch')?.value || '').trim().toLowerCase();
+  
   if (state.habits.length === 0) {
     list.innerHTML = `<div class="empty"><span class="emoji">${e.empty}</span>Пока ничего нет.</div>`;
     if (sortBar) sortBar.style.display = 'none';
     return;
   }
 
+  // Фильтруем по поиску
+  let habits = state.habits;
+  if (query) {
+    habits = habits.filter(h => h.name.toLowerCase().includes(query));
+  }
+
+  if (habits.length === 0) {
+    list.innerHTML = `<div class="empty"><span class="emoji">${e.empty}</span>Ничего не нашлось. Попробуй другое слово.</div>`;
+    if (sortBar) sortBar.style.display = 'none';
+    return;
+  }
+
   if (sortBar) {
-    sortBar.style.display = state.habits.length > 1 ? 'flex' : 'none';
+    sortBar.style.display = habits.length > 1 ? 'flex' : 'none';
     sortBar.querySelectorAll('.sort-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.sort === ritualSortModal);
     });
@@ -5851,7 +5870,13 @@ function renderCalendar() {
 function selectDay(y, m, d) {
   diarySelectedDate = new Date(y, m, d);
   closeModal('calendarModal');
-  renderToday();
+  // Переключаемся на вкладку «Дневник», если мы не на ней
+  const todayTab = document.getElementById('tab-today');
+  if (todayTab && !todayTab.classList.contains('active')) {
+    switchTab('today');
+  } else {
+    renderToday();
+  }
 }
 
 // ========== CALENDAR SUBTASK SUGGESTIONS ==========
