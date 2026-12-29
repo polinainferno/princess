@@ -5682,12 +5682,25 @@ function renderAllRitualsList() {
     return;
   }
 
-  // Фильтруем по поиску
+  // Фильтруем и сортируем по совпадению (как в подсказках)
   let habits = state.habits;
   if (query) {
-    habits = habits.filter(h => h.name.toLowerCase().includes(query));
+    const matches = [];
+    habits.forEach(h => {
+      const nameLower = h.name.toLowerCase();
+      const idx = nameLower.indexOf(query);
+      if (idx === -1) return;
+      matches.push({ habit: h, pos: idx });
+    });
+    matches.sort((a, b) => {
+      const aStart = a.pos === 0 ? 0 : 1;
+      const bStart = b.pos === 0 ? 0 : 1;
+      if (aStart !== bStart) return aStart - bStart;
+      if (a.pos !== b.pos) return a.pos - b.pos;
+      return a.habit.name.localeCompare(b.habit.name, 'ru');
+    });
+    habits = matches.map(m => m.habit);
   }
-
   if (habits.length === 0) {
     list.innerHTML = `<div class="empty"><span class="emoji">${e.empty}</span>Ничего не нашлось. Попробуй другое слово.</div>`;
     if (sortBar) sortBar.style.display = 'none';
