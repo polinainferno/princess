@@ -3735,7 +3735,6 @@ function saveCustomTheme() {
     renderGreeting();
     updateBalance();
     renderToday();
-    renderRituals();
     renderSpend();
     renderCalendar();
   }
@@ -3871,7 +3870,6 @@ async function deleteCustomTheme() {
     renderGreeting();
     updateBalance();
     renderToday();
-    renderRituals();
     renderSpend();
     renderCalendar();
   }
@@ -3934,7 +3932,6 @@ function chooseTheme(id) {
     renderGreeting();
     updateBalance();
     renderToday();
-    renderRituals();
     renderSpend();
     renderCalendar();
     renderBackupReminder();
@@ -4519,7 +4516,6 @@ function handleWelcomeImport(e) {
       updateBalance();
       initCalendar();
       renderToday();
-      renderRituals();
       renderSpend();
       renderCalendar();
       renderBackupReminder();
@@ -4560,7 +4556,7 @@ function saveName() {
   applyTheme(pendingTheme);
   document.getElementById('welcomeScreen').classList.add('hidden');
   renderGreeting(); updateBalance(); initCalendar();
-  renderToday(); renderRituals(); renderSpend(); renderCalendar();
+  renderToday(); renderSpend(); renderCalendar();
   showToast(`Добро пожаловать, ${v} 👑`);
   setTimeout(() => {
     document.getElementById('welcomeGiftModal').classList.add('active');
@@ -4985,7 +4981,6 @@ function deleteHabitCompletely(habitId) {
   save();
   showToast('Ритуал удалён 🗑');
   renderToday();
-  renderRituals();
   renderCalendar();
 }
 
@@ -5558,97 +5553,6 @@ function triggerCompleteFromSwipe(card, dayKey) {
   }
 }
 
-/* ========== RITUALS ========== */
-function renderRituals() {
-  const list = document.getElementById('ritualsList');
-  const e = getThemeEmoji();
-  const sortBar = document.getElementById('ritualSortBar');
-  
-  if (state.habits.length === 0) {
-    list.innerHTML = `<div class="empty"><span class="emoji">${e.empty}</span>Пока ничего нет.</div>`;
-    if (sortBar) sortBar.style.display = 'none';
-    return;
-  }
-
-  // Показываем панель сортировки, если ритуалов больше одного
-  if (sortBar) {
-    sortBar.style.display = state.habits.length > 1 ? 'flex' : 'none';
-    // Обновляем активную кнопку
-    sortBar.querySelectorAll('.sort-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.sort === ritualSort);
-    });
-    // Обновляем стрелочку направления
-    const dirBtn = document.getElementById('sortDirBtn');
-    if (dirBtn) dirBtn.textContent = ritualSortAsc ? '↑' : '↓';
-  }
-
-  // Логика частоты (чем чаще, тем выше вес)
-  function getFreqWeight(h) {
-    switch (h.freq) {
-      case 'daily': return 5;
-      case 'multi': return 4;
-      case 'weekly': return 3;
-      case 'monthly': return 2;
-      case 'once': return 1;
-      default: return 0;
-    }
-  }
-
-  // Сортировка
-  const sorted = habits.slice().sort((a, b) => {
-    let res = 0;
-    if (ritualSort === 'alpha') {
-      res = a.name.localeCompare(b.name, 'ru');
-    } else {
-      const wa = getFreqWeight(a);
-      const wb = getFreqWeight(b);
-      if (wa !== wb) {
-        res = wb - wa;
-      } else {
-        res = a.name.localeCompare(b.name, 'ru');
-      }
-    }
-    return ritualSortAsc ? -res : res;
-  });
-
-  const today = new Date();
-  const key = dateKey(today);
-  
-  // Отрисовка карточек (код полностью сохранён как был)
-  list.innerHTML = sorted.map(h => {
-    let doneBadge = '';
-    if (h.type === 'numeric') {
-      const comp = (state.completions[key] || {})[`num-${h.id}`];
-      if (comp && comp.failed) {
-        doneBadge = `<span class="done-badge" style="background:var(--err-bg);color:var(--err-color);">❌ провал</span>`;
-      } else if (comp && comp.value !== undefined) {
-        doneBadge = comp.ok ? `<span class="done-badge">✅ ${comp.value}</span>` : `<span class="done-badge" style="background:var(--err-bg);color:var(--err-color);">❌ ${comp.value}</span>`;
-      }
-    } else if (h.freq === 'multi') {
-      const max = h.multi || 2;
-      let done = 0;
-      for (let i = 0; i < max; i++) if ((state.completions[key] || {})[`multi-${h.id}-${i}`] === 'done') done++;
-      if (done > 0) doneBadge = `<span class="done-badge">✅ ${done}/${max}</span>`;
-    } else {
-      if ((state.completions[key] || {})[`simple-${h.id}`] === 'done') doneBadge = `<span class="done-badge">✅ выполнено</span>`;
-    }
-    const timeBadge = (h.timeLabel && h.freq !== 'multi') ? `<span class="badge time">${escapeHtml(h.timeLabel)}</span>` : '';
-    return `
-      <div class="card">
-        <div class="habit-info" onclick="openHabitModal('${h.id}')">
-          <div class="habit-name">${escapeHtml(h.name)} ${doneBadge}</div>
-          <div class="habit-meta">
-            ${timeBadge}
-            <span class="badge">+${h.points} ${e.points}</span>
-            <span class="badge freq">${freqToText(h)}</span>
-          </div>
-        </div>
-        <button class="edit-btn" onclick="openHabitModal('${h.id}')">✏️</button>
-      </div>
-    `;
-  }).join('');
-}
-
 function openAllRitualsModal() {
   renderAllRitualsList();
   document.getElementById('allRitualsModal').classList.add('active');
@@ -5766,12 +5670,10 @@ function setRitualSort(type) {
     // По умолчанию: для частоты — убывание (частые наверх), для алфавита — возрастание (А→Я)
     ritualSortAsc = (type === 'alpha');
   }
-  renderRituals();
 }
 
 function toggleRitualSortDir() {
   ritualSortAsc = !ritualSortAsc;
-  renderRituals();
 }
 /* ========== SPEND ========== */
 function renderSpend() {
@@ -6646,26 +6548,9 @@ function buildHabitFromForm() {
 function saveHabit() {
   const habit = buildHabitFromForm();
   if (!habit) return;
-
-  if (habitEditMode && habitEditMode.tplEditor && tplEditorState) {
-    if (tplEditingIndex >= 0) {
-      const old = tplEditorState.rituals[tplEditingIndex];
-      habit.id = old.id || uid();
-      tplEditorState.rituals[tplEditingIndex] = habit;
-    } else {
-      tplEditorState.rituals.push(habit);
-    }
-    closeModal('habitModal');
-    renderTplEditorList();
-    showToast('Сохранено');
-    return;
-  }
-
   const id = document.getElementById('habitId').value;
   const today = new Date();
   const dayKey = dateKey(today);
-
-  // Проверка дубликатов при СОЗДАНИИ
   // Проверка дубликатов при СОЗДАНИИ
   if (!id) {
     const normalizedNew = habit.name.trim().toLowerCase();
@@ -6727,7 +6612,7 @@ function saveHabit() {
   }
   save();
   closeModal('habitModal');
-  renderToday(); renderRituals(); renderCalendar();
+  renderToday(); renderCalendar();
   showToast(id ? 'Обновлено' : 'Ритуал добавлен');
 }
 
@@ -6767,7 +6652,6 @@ function openExistingFromDuplicate(existingId) {
   }, 250);
 }
 async function deleteHabit() {
-  if (habitEditMode !== 'main') { closeModal('habitModal'); return; }
   const id = document.getElementById('habitId').value;
   if (!id) return;
   const ok = await showConfirm('Удалить этот ритуал?', {
@@ -6778,7 +6662,7 @@ async function deleteHabit() {
   if (!ok) return;
   state.habits = state.habits.filter(h => h.id !== id);
   save(); closeModal('habitModal');
-  renderToday(); renderRituals(); renderCalendar();
+  renderToday(); renderCalendar();
   showToast('Удалено 🗑');
 }
 
@@ -7112,7 +6996,7 @@ function handleImportFile(e) {
       applyTheme(state.theme || 'pink');;
       pendingTheme = state.theme || 'pink';
       renderGreeting(); updateBalance(); initCalendar();
-      renderToday(); renderRituals(); renderSpend(); renderCalendar();
+      renderToday(); renderSpend(); renderCalendar();
       renderBackupReminder();
       closeModal('themeModal');
       showToast(`Данные восстановлены ${getThemeEmoji().points}`);
@@ -7348,7 +7232,7 @@ if (!state.name || !state.birthday) {
   showWelcome();
 } else {
   renderGreeting(); updateBalance(); initCalendar();
-  renderToday(); renderRituals(); renderSpend(); renderCalendar();
+  renderToday(); renderSpend(); renderCalendar();
   setTimeout(() => {
     runStartupChecks();
     updateLastVisit();
