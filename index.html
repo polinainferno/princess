@@ -5673,25 +5673,23 @@ function renderAllRitualsList() {
   const list = document.getElementById('allRitualsList');
   const sortBar = document.getElementById('ritualSortBarModal');
   const e = getThemeEmoji();
-  
   const query = (document.getElementById('allRitualsSearch')?.value || '').trim().toLowerCase();
-  
   if (state.habits.length === 0) {
     list.innerHTML = `<div class="empty"><span class="emoji">${e.empty}</span>Пока ничего нет.</div>`;
     if (sortBar) sortBar.style.display = 'none';
     return;
   }
-
-  // Фильтруем и сортируем по совпадению (как в подсказках)
   let habits = state.habits;
+
   if (query) {
     const matches = [];
     habits.forEach(h => {
       const nameLower = h.name.toLowerCase();
       const idx = nameLower.indexOf(query);
-      if (idx === -1) return;
+      if (idx === -1) return; // не подходит — скрываем
       matches.push({ habit: h, pos: idx });
     });
+    // Сортируем: сначала совпадение в начале, потом по позиции, потом по алфавиту
     matches.sort((a, b) => {
       const aStart = a.pos === 0 ? 0 : 1;
       const bStart = b.pos === 0 ? 0 : 1;
@@ -5727,18 +5725,15 @@ function renderAllRitualsList() {
     }
   }
 
-  const sorted = state.habits.slice().sort((a, b) => {
+  const sorted = habits.slice().sort((a, b) => {
     let res = 0;
     if (ritualSortModal === 'alpha') {
       res = a.name.localeCompare(b.name, 'ru');
     } else {
       const wa = getFreqWeight(a);
       const wb = getFreqWeight(b);
-      if (wa !== wb) {
-        res = wb - wa;
-      } else {
-        res = a.name.localeCompare(b.name, 'ru');
-      }
+      if (wa !== wb) res = wb - wa;
+      else res = a.name.localeCompare(b.name, 'ru');
     }
     return ritualSortAscModal ? -res : res;
   });
